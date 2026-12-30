@@ -1,13 +1,18 @@
 {
   "name": "vtf-forge",
-  "private": true,
   "version": "0.0.0",
+  "private": true,
+  "description": "Browser-based image to VTF converter and VTF viewer.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mariomo16/vtf-forge.git"
+  },
   "type": "module",
   "scripts": {
-    "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview",
-    "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json"
+    "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
+    "dev": "vite",
+    "preview": "vite preview"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
@@ -17,5 +22,6 @@
     "svelte-check": "^4.8.2",
     "typescript": "~6.0.3",
     "vite": "^8.4.6"
-  }
+  },
+  "packageManager": "pnpm@12.31.0"
 }

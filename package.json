@@ -12,16 +12,19 @@
     "build": "vite build",
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
     "dev": "vite",
-    "preview": "vite preview",
     "lint": "biome check",
-    "lint:fix": "biome check --write"
+    "lint:fix": "biome check --write",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@lucide/svelte": "^1.96.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tsconfig/svelte": "^5.0.9",
     "@types/node": "^26.6.12",
-    "svelte": "^5.64.0",
+    "svelte": "^5.63.1",
     "svelte-check": "^4.8.2",
     "typescript": "~6.0.3",
     "vite": "^8.4.6"

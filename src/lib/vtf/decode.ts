@@ -1,0 +1,74 @@
+import { getFormatDefinition } from './formats';
+import { parseVtfHeader } from './header';
+import { downscaleRgba } from './resize';
+import type { AnalyzedVtf, DecodedRgba, VtfTextureInfo } from './types';
+
+const THUMBNAIL_TARGET = 256;
+
+export function decodeMip(
+  buffer: ArrayBufferLike,
+  info: VtfTextureInfo,
+  mipLevel: number,
+): DecodedRgba {
+  if (!Number.isInteger(mipLevel) || mipLevel < 0 || mipLevel >= info.mipLevels.length) {
+    throw new RangeError(`Mip level ${mipLevel} is out of range.`);
+  }
+
+  const mip = info.mipLevels[mipLevel];
+  if (mip.offset < 0 || mip.offset + mip.sliceByteSize > buffer.byteLength) {
+    throw new RangeError('The selected mipmap is outside the VTF data.');
+  }
+
+  const format = getFormatDefinition(info.formatId);
+  const data = new Uint8Array(buffer, mip.offset, mip.sliceByteSize);
+  return format.decode({ data, width: mip.width, height: mip.height });
+}
+
+export function decodeLowResThumbnail(buffer: ArrayBufferLike, info: VtfTextureInfo): DecodedRgba {
+  if (!info.lowRes) {
+    throw new RangeError('The VTF has no low-resolution thumbnail.');
+  }
+
+  const { lowRes } = info;
+  if (lowRes.offset + lowRes.byteSize > buffer.byteLength) {
+    throw new RangeError('The low-resolution thumbnail is outside the VTF data.');
+  }
+
+  const data = new Uint8Array(buffer, lowRes.offset, lowRes.byteSize);
+  return getFormatDefinition(lowRes.formatId).decode({
+    data,
+    width: lowRes.width,
+    height: lowRes.height,
+  });
+}
+
+export function analyzeVtf(buffer: ArrayBufferLike): AnalyzedVtf {
+  const info = parseVtfHeader(buffer);
+  const fittingMip = info.mipLevels.find(
+    (mip) => Math.max(mip.width, mip.height) <= THUMBNAIL_TARGET,
+  );
+
+  if (fittingMip) {
+    return {
+      info,
+      thumbnail: decodeMip(buffer, info, fittingMip.level),
+      thumbnailSource: 'high-res-mip',
+    };
+  }
+
+  if (info.lowRes) {
+    return {
+      info,
+      thumbnail: decodeLowResThumbnail(buffer, info),
+      thumbnailSource: 'low-res',
+    };
+  }
+
+  const smallestMip = info.mipLevels[info.mipLevels.length - 1];
+  const decoded = decodeMip(buffer, info, smallestMip.level);
+  return {
+    info,
+    thumbnail: downscaleRgba(decoded, THUMBNAIL_TARGET),
+    thumbnailSource: 'downscaled-mip',
+  };
+}

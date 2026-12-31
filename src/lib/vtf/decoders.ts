@@ -5,6 +5,7 @@ export interface PixelDecodeContext {
   data: Uint8Array;
   width: number;
   height: number;
+  oneBitAlpha?: boolean;
 }
 
 type Rgb = readonly [number, number, number];
@@ -180,7 +181,7 @@ function decodeDxt1(
 }
 
 export function decodeDxt1Opaque(context: PixelDecodeContext): DecodedRgba {
-  return decodeDxt1(context, false);
+  return decodeDxt1(context, context.oneBitAlpha === true);
 }
 
 export function decodeDxt1OneBitAlpha(context: PixelDecodeContext): DecodedRgba {

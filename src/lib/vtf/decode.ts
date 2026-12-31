@@ -1,9 +1,10 @@
-import { getFormatDefinition } from './formats';
+import { getFormatDefinition, VtfImageFormat } from './formats';
 import { parseVtfHeader } from './header';
 import { downscaleRgba } from './resize';
 import type { AnalyzedVtf, DecodedRgba, VtfTextureInfo } from './types';
 
 const THUMBNAIL_TARGET = 256;
+const ONE_BIT_ALPHA_FLAG = 0x00001000;
 
 export function decodeMip(
   buffer: ArrayBufferLike,
@@ -21,7 +22,12 @@ export function decodeMip(
 
   const format = getFormatDefinition(info.formatId);
   const data = new Uint8Array(buffer, mip.offset, mip.sliceByteSize);
-  return format.decode({ data, width: mip.width, height: mip.height });
+  const oneBitAlpha =
+    info.formatId === VtfImageFormat.DXT1 ||
+    info.formatId === VtfImageFormat.DXT1_ONE_BIT_ALPHA ||
+    (info.flags & ONE_BIT_ALPHA_FLAG) !== 0;
+
+  return format.decode({ data, width: mip.width, height: mip.height, oneBitAlpha });
 }
 
 export function decodeLowResThumbnail(buffer: ArrayBufferLike, info: VtfTextureInfo): DecodedRgba {
@@ -39,6 +45,7 @@ export function decodeLowResThumbnail(buffer: ArrayBufferLike, info: VtfTextureI
     data,
     width: lowRes.width,
     height: lowRes.height,
+    oneBitAlpha: true,
   });
 }
 

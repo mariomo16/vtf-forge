@@ -29,6 +29,16 @@ const contentStyle = $derived.by(() => {
   ].join('; ');
 });
 
+const showCheckerboard = $derived.by(() => {
+  const image = viewer.previewImage;
+  if (!image || viewer.channel !== 'rgba') return false;
+
+  for (let index = 3; index < image.rgba.length; index += 4) {
+    if (image.rgba[index] !== 255) return true;
+  }
+  return false;
+});
+
 $effect(() => {
   const element = stage;
   if (!element) return;
@@ -166,7 +176,10 @@ function handleDoubleClick(): void {
   aria-label="Interactive texture preview. Use the zoom controls and Shift plus arrow keys to pan."
 >
   {#if viewer.previewImage}
-    <div class="stage__content checkerboard" style={contentStyle}>
+    <div
+      class={showCheckerboard ? 'stage__content checkerboard' : 'stage__content'}
+      style={contentStyle}
+    >
       <canvas bind:this={canvas} aria-hidden="true"></canvas>
     </div>
   {/if}

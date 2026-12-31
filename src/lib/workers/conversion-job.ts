@@ -25,16 +25,16 @@ export interface ConversionJobParams {
 function resolveFormat(settings: ConvertSettings, hasAlpha: boolean): number {
   if (settings.format === 'DXT1') return VtfImageFormat.DXT1;
   if (settings.format === 'DXT5') return VtfImageFormat.DXT5;
-  if (settings.format === 'BGRA8888') return VtfImageFormat.BGRA8888;
-  if (settings.format === 'BGR888') return VtfImageFormat.BGR888;
+  if (settings.format === 'RGBA8888') return VtfImageFormat.RGBA8888;
+  if (settings.format === 'RGB888') return VtfImageFormat.RGB888;
   return hasAlpha ? VtfImageFormat.DXT5 : VtfImageFormat.DXT1;
 }
 
 function formatBytesPerPixel(formatId: number): number {
   if (formatId === VtfImageFormat.DXT1) return 0.5;
   if (formatId === VtfImageFormat.DXT5) return 1;
-  if (formatId === VtfImageFormat.BGRA8888) return 4;
-  return 3;
+  if (formatId === VtfImageFormat.RGBA8888) return 4;
+  return 3; // RGB888
 }
 
 export async function runConversionJob({
@@ -75,8 +75,8 @@ export async function runConversionJob({
   if (sourceHasAlpha && formatId === VtfImageFormat.DXT1) {
     warnings.push('DXT1 discards alpha. Use Auto or DXT5 to preserve transparency.');
   }
-  if (sourceHasAlpha && formatId === VtfImageFormat.BGR888) {
-    warnings.push('BGR888 has no alpha channel; transparency will be discarded.');
+  if (sourceHasAlpha && formatId === VtfImageFormat.RGB888) {
+    warnings.push('RGB888 has no alpha channel; transparency will be discarded.');
   }
 
   const estimatedOutputBytes =
@@ -149,7 +149,7 @@ export async function runConversionJob({
   const thumbnailData = encodeRgba(thumbnailRgba, VtfImageFormat.DXT1, compressor);
   const flags =
     (mipCount > 1 ? TRILINEAR_FLAG : NO_MIP_FLAG) |
-    (sourceHasAlpha && (formatId === VtfImageFormat.DXT5 || formatId === VtfImageFormat.BGRA8888)
+    (sourceHasAlpha && (formatId === VtfImageFormat.DXT5 || formatId === VtfImageFormat.RGBA8888)
       ? EIGHT_BIT_ALPHA_FLAG
       : 0);
 

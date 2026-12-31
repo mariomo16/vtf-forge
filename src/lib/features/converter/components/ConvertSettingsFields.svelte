@@ -15,8 +15,8 @@ const formats: ReadonlyArray<{ value: OutputFormatChoice; label: string }> = [
   { value: 'auto', label: 'Auto' },
   { value: 'DXT1', label: 'DXT1' },
   { value: 'DXT5', label: 'DXT5' },
-  { value: 'BGRA8888', label: 'BGRA' },
-  { value: 'BGR888', label: 'BGR' },
+  { value: 'RGBA8888', label: 'RGBA' },
+  { value: 'RGB888', label: 'RGB' },
 ];
 
 const sizeModes: ReadonlyArray<{ value: SizeMode; label: string }> = [

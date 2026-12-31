@@ -28,23 +28,17 @@ function padToBlockSize(image: DecodedRgba): DecodedRgba {
   return { width, height, rgba };
 }
 
-function encodeBgra8888(image: DecodedRgba): Uint8Array {
-  const output = new Uint8Array(image.width * image.height * 4);
-  for (let source = 0, target = 0; source < image.rgba.length; source += 4, target += 4) {
-    output[target] = image.rgba[source + 2];
-    output[target + 1] = image.rgba[source + 1];
-    output[target + 2] = image.rgba[source];
-    output[target + 3] = image.rgba[source + 3];
-  }
-  return output;
+function encodeRgba8888(image: DecodedRgba): Uint8Array {
+  // The in-memory pixels are already stored as R, G, B, A, which matches VTF RGBA8888.
+  return image.rgba;
 }
 
-function encodeBgr888(image: DecodedRgba): Uint8Array {
+function encodeRgb888(image: DecodedRgba): Uint8Array {
   const output = new Uint8Array(image.width * image.height * 3);
   for (let source = 0, target = 0; source < image.rgba.length; source += 4, target += 3) {
-    output[target] = image.rgba[source + 2];
+    output[target] = image.rgba[source];
     output[target + 1] = image.rgba[source + 1];
-    output[target + 2] = image.rgba[source];
+    output[target + 2] = image.rgba[source + 2];
   }
   return output;
 }
@@ -54,8 +48,8 @@ export function encodeRgba(
   formatId: number,
   compressor: DxtCompressor | null,
 ): Uint8Array {
-  if (formatId === VtfImageFormat.BGRA8888) return encodeBgra8888(image);
-  if (formatId === VtfImageFormat.BGR888) return encodeBgr888(image);
+  if (formatId === VtfImageFormat.RGBA8888) return encodeRgba8888(image);
+  if (formatId === VtfImageFormat.RGB888) return encodeRgb888(image);
 
   if (formatId === VtfImageFormat.DXT1 || formatId === VtfImageFormat.DXT5) {
     if (!compressor) {

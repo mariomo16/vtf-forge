@@ -10,7 +10,7 @@ export interface DecodedImageSource {
   warnings: string[];
 }
 
-export type OutputFormatChoice = 'auto' | 'DXT1' | 'DXT5' | 'BGRA8888' | 'BGR888';
+export type OutputFormatChoice = 'auto' | 'DXT1' | 'DXT5' | 'RGBA8888' | 'RGB888';
 export type FitMode = 'stretch' | 'pad';
 export type SizeMode = 'nearest' | 'custom';
 

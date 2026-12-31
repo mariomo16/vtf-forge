@@ -1,7 +1,8 @@
+import { rgbaToPngBlob } from '../../images/png';
 import { createId } from '../../utils/create-id';
 import { VtfWorkerClient } from '../../workers/vtf-client';
 import { WorkerCanceledError } from '../../workers/worker-pool';
-import { downloadRgbaAsPng, rgbaToPngBlob } from './image-png';
+import { downloadRgbaAsPng } from './image-png';
 import type {
   ChannelMode,
   PreviewImage,

@@ -17,7 +17,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@lucide/svelte": "^1.96.0"
+    "@lucide/svelte": "^1.96.0",
+    "gifuct-js": "2.1.2",
+    "libsquish-js": "1.0.2"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

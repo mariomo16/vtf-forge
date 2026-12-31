@@ -3,9 +3,11 @@ import { Upload } from '@lucide/svelte';
 
 interface Props {
   onFiles: (files: File[]) => void;
+  enabled?: boolean;
+  title?: string;
 }
 
-const { onFiles }: Props = $props();
+const { onFiles, enabled = true, title = 'Drop VTF files to add them' }: Props = $props();
 
 let dragging = $state(false);
 let dragDepth = 0;
@@ -15,26 +17,26 @@ function hasFiles(event: DragEvent): boolean {
 }
 
 function handleDragEnter(event: DragEvent): void {
-  if (!hasFiles(event)) return;
+  if (!enabled || !hasFiles(event)) return;
   event.preventDefault();
   dragDepth += 1;
   dragging = true;
 }
 
 function handleDragOver(event: DragEvent): void {
-  if (!hasFiles(event)) return;
+  if (!enabled || !hasFiles(event)) return;
   event.preventDefault();
   if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
 }
 
 function handleDragLeave(event: DragEvent): void {
-  if (!hasFiles(event)) return;
+  if (!enabled || !hasFiles(event)) return;
   dragDepth = Math.max(0, dragDepth - 1);
   if (dragDepth === 0) dragging = false;
 }
 
 function handleDrop(event: DragEvent): void {
-  if (!hasFiles(event)) return;
+  if (!enabled || !hasFiles(event)) return;
   event.preventDefault();
   dragDepth = 0;
   dragging = false;
@@ -57,11 +59,11 @@ $effect(() => {
 });
 </script>
 
-{#if dragging}
+{#if dragging && enabled}
   <div class="drop-overlay" role="status" aria-live="polite">
     <div class="drop-overlay__panel">
       <Upload size={30} strokeWidth={1.8} aria-hidden="true" />
-      <p>Drop VTF files to add them</p>
+      <p>{title}</p>
     </div>
   </div>
 {/if}

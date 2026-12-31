@@ -188,6 +188,12 @@ importers:
       '@lucide/svelte':
         specifier: ^1.96.0
         version: 1.96.0(svelte@5.63.1)
+      gifuct-js:
+        specifier: 2.1.2
+        version: 2.1.2
+      libsquish-js:
+        specifier: 1.0.2
+        version: 1.0.2
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.12
@@ -480,8 +486,17 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
+  gifuct-js@2.1.2:
+    resolution: {integrity: sha512-rI2asw77u0mGgwhV3qA+OEgYqaDn5UNqgs+Bx0FGwSpuqfYn+Ir6RQY5ENNQ8SbIiG/m5gVa7CD5RriO4f4Lsg==}
+
   is-reference@3.0.3:
     resolution: {integrity: sha512-ixkJoqQvAP88E6wLydLGGqCJsrFUnqoH6HnaczB8XmDH1oaWU+xxdptvikTgaEhtZ53Ky6YXiBuUI2WXLMCwjw==}
+
+  js-binary-schema-parser@2.0.3:
+    resolution: {integrity: sha512-xezGJmOb4lk/M1ZZLTR/jaBHQ4gG/lqQnJqdIv4721DMggsa1bDVlHXNeHYogaIEHD9vCRv0fcL4hMA+Coarkg==}
+
+  libsquish-js@1.0.2:
+    resolution: {integrity: sha512-NUof7A2Gp9A7tdemhhp4K6PLobJ77V0IzmQDQ+Cwu+zvtFcSZTZuugMC5D/KsSwhVUQaWZyX7m6UWgK4LfRMcw==}
 
   lightningcss-android-arm64@1.33.0:
     resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
@@ -854,9 +869,17 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
+  gifuct-js@2.1.2:
+    dependencies:
+      js-binary-schema-parser: 2.0.3
+
   is-reference@3.0.3:
     dependencies:
       '@types/estree': 1.0.11
+
+  js-binary-schema-parser@2.0.3: {}
+
+  libsquish-js@1.0.2: {}
 
   lightningcss-android-arm64@1.33.0:
     optional: true

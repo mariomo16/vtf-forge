@@ -1,6 +1,6 @@
 import { BinaryReader } from './binary-reader';
 import { VtfError } from './errors';
-import { getFormatDefinition } from './formats';
+import { findFormatDefinition, getFormatDefinition } from './formats';
 import {
   buildMipLevels,
   expectedMipCount,
@@ -14,7 +14,6 @@ const LOW_RES_RESOURCE_TAG = 0x01;
 const RESOURCE_FLAG_NO_DATA = 0x02;
 const RESOURCE_TABLE_OFFSET = 80;
 const MAX_RESOURCE_COUNT = 32;
-const LOW_RES_FORMAT_DXT1 = 13;
 const ENVMAP_FLAG = 0x00004000;
 
 function parseResources(reader: BinaryReader, count: number): VtfResourceEntry[] {
@@ -168,22 +167,20 @@ export function parseVtfHeader(buffer: ArrayBufferLike): VtfTextureInfo {
     }
 
     const lowResource = resources.find((resource) => resource.tagId === LOW_RES_RESOURCE_TAG);
+    const lowResFormat = findFormatDefinition(lowResFormatId);
     if (
       lowResWidth > 0 &&
       lowResHeight > 0 &&
-      lowResFormatId === LOW_RES_FORMAT_DXT1 &&
+      lowResFormat &&
       lowResource &&
       !lowResource.inline &&
       lowResource.offset !== null
     ) {
-      const byteSize = getFormatDefinition(LOW_RES_FORMAT_DXT1).imageByteSize(
-        lowResWidth,
-        lowResHeight,
-      );
+      const byteSize = lowResFormat.imageByteSize(lowResWidth, lowResHeight);
       const lowOffset = lowResource.offset;
       if (lowOffset >= headerSize && lowOffset + byteSize <= reader.length) {
         lowRes = {
-          formatId: LOW_RES_FORMAT_DXT1,
+          formatId: lowResFormatId,
           width: lowResWidth,
           height: lowResHeight,
           offset: lowOffset,
@@ -210,23 +207,21 @@ export function parseVtfHeader(buffer: ArrayBufferLike): VtfTextureInfo {
     let lowResByteSize = 0;
 
     if (lowResWidth > 0 && lowResHeight > 0) {
-      if (lowResFormatId !== LOW_RES_FORMAT_DXT1) {
+      const lowResFormat = findFormatDefinition(lowResFormatId);
+      if (!lowResFormat) {
         throw new VtfError(
           'unsupported-format',
-          `The low-resolution VTF thumbnail uses format ${lowResFormatId}; only DXT1 thumbnails are supported.`,
+          `The low-resolution VTF thumbnail uses unsupported format ${lowResFormatId}.`,
         );
       }
 
-      lowResByteSize = getFormatDefinition(LOW_RES_FORMAT_DXT1).imageByteSize(
-        lowResWidth,
-        lowResHeight,
-      );
+      lowResByteSize = lowResFormat.imageByteSize(lowResWidth, lowResHeight);
       if (headerSize + lowResByteSize > reader.length) {
         throw new VtfError('truncated-data', 'The VTF thumbnail data is truncated.');
       }
 
       lowRes = {
-        formatId: LOW_RES_FORMAT_DXT1,
+        formatId: lowResFormatId,
         width: lowResWidth,
         height: lowResHeight,
         offset: headerSize,

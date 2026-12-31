@@ -98,8 +98,12 @@ export const VTF_FORMATS: Record<number, VtfFormatDefinition> = {
   },
 };
 
+export function findFormatDefinition(formatId: number): VtfFormatDefinition | null {
+  return VTF_FORMATS[formatId] ?? null;
+}
+
 export function getFormatDefinition(formatId: number): VtfFormatDefinition {
-  const format = VTF_FORMATS[formatId];
+  const format = findFormatDefinition(formatId);
   if (!format) {
     throw new VtfError(
       'unsupported-format',

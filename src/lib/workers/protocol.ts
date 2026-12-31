@@ -19,6 +19,7 @@ export type VtfWorkerRequest =
       fileId: string;
       file: File;
       mip: number;
+      frame: number;
     };
 
 export type VtfWorkerResponse =

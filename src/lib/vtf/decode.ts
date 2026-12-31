@@ -10,18 +10,25 @@ export function decodeMip(
   buffer: ArrayBufferLike,
   info: VtfTextureInfo,
   mipLevel: number,
+  frame = 0,
 ): DecodedRgba {
   if (!Number.isInteger(mipLevel) || mipLevel < 0 || mipLevel >= info.mipLevels.length) {
     throw new RangeError(`Mip level ${mipLevel} is out of range.`);
   }
+  if (!Number.isInteger(frame) || frame < 0 || frame >= info.frameCount) {
+    throw new RangeError(`Frame ${frame} is out of range.`);
+  }
 
   const mip = info.mipLevels[mipLevel];
-  if (mip.offset < 0 || mip.offset + mip.sliceByteSize > buffer.byteLength) {
-    throw new RangeError('The selected mipmap is outside the VTF data.');
+  const frameStride = mip.sliceByteSize * info.depth * info.storageFaceCount;
+  const frameOffset = mip.offset + frame * frameStride;
+
+  if (frameOffset < 0 || frameOffset + mip.sliceByteSize > buffer.byteLength) {
+    throw new RangeError('The selected mipmap frame is outside the VTF data.');
   }
 
   const format = getFormatDefinition(info.formatId);
-  const data = new Uint8Array(buffer, mip.offset, mip.sliceByteSize);
+  const data = new Uint8Array(buffer, frameOffset, mip.sliceByteSize);
   const oneBitAlpha =
     info.formatId === VtfImageFormat.DXT1 ||
     info.formatId === VtfImageFormat.DXT1_ONE_BIT_ALPHA ||

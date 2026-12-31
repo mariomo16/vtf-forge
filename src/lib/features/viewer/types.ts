@@ -30,6 +30,7 @@ export type ChannelMode = 'rgba' | 'rgb' | 'alpha';
 
 export interface PreviewImage {
   mip: number;
+  frame: number;
   width: number;
   height: number;
   rgba: DecodedRgba['rgba'];

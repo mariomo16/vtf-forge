@@ -24,7 +24,7 @@ workerScope.onmessage = async (event: MessageEvent<VtfWorkerRequest>) => {
     }
 
     const info = parseVtfHeader(buffer);
-    const image = decodeMip(buffer, info, request.mip);
+    const image = decodeMip(buffer, info, request.mip, request.frame);
     const response: VtfWorkerResponse = {
       type: 'vtf/decode-ok',
       requestId: request.requestId,

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Download, LoaderCircle, Maximize, ZoomIn, ZoomOut } from '@lucide/svelte';
+import { Download, LoaderCircle, Maximize, Pause, Play, ZoomIn, ZoomOut } from '@lucide/svelte';
 import type { ChannelMode } from '../types';
 import type { ViewerStore } from '../viewer-state.svelte';
 
@@ -14,6 +14,8 @@ const channels: ReadonlyArray<{ id: ChannelMode; label: string }> = [
   { id: 'rgb', label: 'RGB' },
   { id: 'alpha', label: 'Alpha' },
 ];
+
+const frameCount = $derived(viewer.selectedItem?.info.frameCount ?? 1);
 
 const zoomPercent = $derived(
   viewer.previewImage
@@ -53,6 +55,38 @@ function fit(): void {
       {/each}
     </select>
   </label>
+
+  {#if frameCount > 1}
+    <div class="toolbar__group toolbar__animation">
+      <button
+        type="button"
+        class="button icon-button"
+        aria-label={viewer.isPlaying ? 'Pause animation' : 'Play animation'}
+        title={viewer.isPlaying ? 'Pause animation' : 'Play animation'}
+        onclick={() => viewer.togglePlayback()}
+      >
+        {#if viewer.isPlaying}
+          <Pause size={16} aria-hidden="true" />
+        {:else}
+          <Play size={16} aria-hidden="true" />
+        {/if}
+      </button>
+      <input
+        class="toolbar__frame-range"
+        type="range"
+        min="0"
+        max={frameCount - 1}
+        step="1"
+        value={viewer.currentFrame}
+        aria-label="Animation frame"
+        onpointerdown={() => viewer.pausePlayback()}
+        onchange={(event) => viewer.selectFrame(Number(event.currentTarget.value))}
+      >
+      <span class="toolbar__frame-count" aria-live="off">
+        {viewer.currentFrame + 1}/{frameCount}
+      </span>
+    </div>
+  {/if}
 
   <fieldset class="toolbar__group">
     <legend class="visually-hidden">Color channels</legend>
@@ -157,6 +191,24 @@ function fit(): void {
   font-weight: 600;
 }
 
+.toolbar__animation {
+  gap: var(--space-2);
+}
+
+.toolbar__frame-range {
+  width: 112px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.toolbar__frame-count {
+  min-width: 42px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-align: center;
+}
+
 .toolbar__channel {
   min-height: 30px;
   padding-inline: var(--space-3);
@@ -211,6 +263,16 @@ function fit(): void {
 
   .toolbar__mip .select {
     flex: 1;
+  }
+
+  .toolbar__animation {
+    flex: 1 1 220px;
+  }
+
+  .toolbar__frame-range {
+    flex: 1;
+    width: auto;
+    min-width: 80px;
   }
 
   .toolbar__zoom {

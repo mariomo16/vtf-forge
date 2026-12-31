@@ -13,15 +13,26 @@ import type {
 import { ViewportController } from './viewport.svelte';
 
 const VTF_EXTENSION = /\.vtf$/i;
+const FRAME_DURATION_MS = 200;
 
-function createPngFilename(fileName: string, mip: number, mipCount: number): string {
+function createPngFilename(
+  fileName: string,
+  frame: number,
+  frameCount: number,
+  mip: number,
+  mipCount: number,
+): string {
   const base =
     fileName
       .replace(VTF_EXTENSION, '')
       .replace(/[^\w.-]+/g, '_')
       .replace(/^_+|_+$/g, '') || 'texture';
+  const suffixes: string[] = [];
 
-  return mipCount > 1 && mip > 0 ? `${base}-mip-${mip}.png` : `${base}.png`;
+  if (frameCount > 1 && frame > 0) suffixes.push(`frame-${frame}`);
+  if (mipCount > 1 && mip > 0) suffixes.push(`mip-${mip}`);
+
+  return suffixes.length > 0 ? `${base}-${suffixes.join('-')}.png` : `${base}.png`;
 }
 
 export class ViewerStore {
@@ -31,6 +42,8 @@ export class ViewerStore {
   previewImage = $state.raw<PreviewImage | null>(null);
   previewError = $state('');
   previewMip = $state(0);
+  currentFrame = $state(0);
+  isPlaying = $state(false);
   channel = $state<ChannelMode>('rgba');
   downloadState = $state<'idle' | 'working' | 'error'>('idle');
   viewport = new ViewportController();
@@ -38,6 +51,7 @@ export class ViewerStore {
   private readonly files = new Map<string, File>();
   private readonly client = new VtfWorkerClient();
   private previewToken = 0;
+  private animationToken = 0;
 
   get selectedItem(): ViewerReadyItem | null {
     const item = this.items.find((candidate) => candidate.id === this.selectedId);
@@ -95,6 +109,9 @@ export class ViewerStore {
     if (item?.status !== 'ready') return;
 
     this.previewToken += 1;
+    this.animationToken += 1;
+    this.isPlaying = false;
+    this.currentFrame = 0;
     this.selectedId = id;
     this.channel = 'rgba';
     this.previewMip = 0;
@@ -102,16 +119,24 @@ export class ViewerStore {
     this.previewError = '';
     this.previewStatus = 'loading';
     this.viewport.mode = 'fit';
-    void this.loadMip(0);
+
+    if (item.info.frameCount > 1) {
+      void this.play();
+    } else {
+      void this.loadFrame(0);
+    }
   }
 
   close(): void {
     this.previewToken += 1;
+    this.animationToken += 1;
+    this.isPlaying = false;
     this.selectedId = null;
     this.previewStatus = 'idle';
     this.previewImage = null;
     this.previewError = '';
     this.previewMip = 0;
+    this.currentFrame = 0;
     this.downloadState = 'idle';
   }
 
@@ -122,7 +147,63 @@ export class ViewerStore {
     this.previewMip = mip;
     this.previewStatus = 'loading';
     this.previewError = '';
-    void this.loadMip(mip);
+
+    if (this.isPlaying) {
+      this.animationToken += 1;
+      void this.play();
+    } else {
+      void this.loadFrame(this.currentFrame, mip);
+    }
+  }
+
+  togglePlayback(): void {
+    if (this.isPlaying) {
+      this.pausePlayback();
+    } else {
+      void this.play();
+    }
+  }
+
+  pausePlayback(): void {
+    this.animationToken += 1;
+    this.isPlaying = false;
+  }
+
+  selectFrame(frame: number): void {
+    const frameCount = this.selectedItem?.info.frameCount ?? 1;
+    const nextFrame = Math.max(0, Math.min(frameCount - 1, frame));
+    this.pausePlayback();
+    this.previewToken += 1;
+    this.currentFrame = nextFrame;
+    this.previewStatus = 'loading';
+    this.previewError = '';
+    void this.loadFrame(nextFrame);
+  }
+
+  private async play(): Promise<void> {
+    const item = this.selectedItem;
+    if (!item || item.info.frameCount <= 1) return;
+
+    this.animationToken += 1;
+    const token = this.animationToken;
+    this.isPlaying = true;
+    let frame = this.currentFrame;
+
+    while (token === this.animationToken && this.isPlaying) {
+      this.currentFrame = frame;
+      await this.loadFrame(frame);
+
+      if (token !== this.animationToken || !this.isPlaying) break;
+
+      await new Promise((resolve) => window.setTimeout(resolve, FRAME_DURATION_MS));
+
+      if (token !== this.animationToken || !this.isPlaying) break;
+      frame = (frame + 1) % item.info.frameCount;
+    }
+
+    if (token === this.animationToken) {
+      this.isPlaying = false;
+    }
   }
 
   setChannel(channel: ChannelMode): void {
@@ -163,7 +244,13 @@ export class ViewerStore {
           height: image.height,
           rgba: image.rgba,
         },
-        createPngFilename(item.name, image.mip, item.info.mipmapCount),
+        createPngFilename(
+          item.name,
+          image.frame,
+          item.info.frameCount,
+          image.mip,
+          item.info.mipmapCount,
+        ),
       );
       this.downloadState = 'idle';
     } catch {
@@ -233,7 +320,7 @@ export class ViewerStore {
     }
   }
 
-  private async loadMip(mip: number): Promise<void> {
+  private async loadFrame(frame: number, mip = this.previewMip): Promise<void> {
     const fileId = this.selectedId;
     const file = fileId ? this.files.get(fileId) : undefined;
     const item = this.selectedItem;
@@ -242,11 +329,13 @@ export class ViewerStore {
     const token = this.previewToken;
 
     try {
-      const image = await this.client.decodeMip(fileId, file, mip);
+      const image = await this.client.decodeMip(fileId, file, mip, frame);
       if (token !== this.previewToken || this.selectedId !== fileId) return;
 
+      this.currentFrame = frame;
       this.previewImage = {
         mip,
+        frame,
         width: image.width,
         height: image.height,
         rgba: image.rgba,

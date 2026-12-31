@@ -22,9 +22,16 @@ const hasNext = $derived(navigationIndex >= 0 && navigationIndex < readyCount - 
 const shapeNotice = $derived.by(() => {
   const info = item?.info;
   if (!info) return '';
-  const hasMultiple = info.frameCount > 1 || info.isCubemap || info.depth > 1;
-  return hasMultiple
-    ? 'This texture contains multiple frames, faces, or slices. Showing the first one.'
+
+  if (info.frameCount > 1) {
+    const extraShape = info.isCubemap || info.depth > 1;
+    return extraShape
+      ? `Animated texture with ${info.frameCount} frames. Playback changes frames; the first face and slice are shown for cubemap or volume data.`
+      : `Animated texture with ${info.frameCount} frames. Use play or the frame slider to inspect them.`;
+  }
+
+  return info.isCubemap || info.depth > 1
+    ? 'This texture contains multiple faces or slices. Showing the first one.'
     : '';
 });
 

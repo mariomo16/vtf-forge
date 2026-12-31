@@ -50,7 +50,7 @@ export class VtfWorkerClient {
     return response.result;
   }
 
-  async decodeMip(fileId: string, file: File, mip: number): Promise<DecodedRgba> {
+  async decodeMip(fileId: string, file: File, mip: number, frame: number): Promise<DecodedRgba> {
     const response = await this.pool.execute(
       {
         type: 'vtf/decode-mip',
@@ -58,6 +58,7 @@ export class VtfWorkerClient {
         fileId,
         file,
         mip,
+        frame,
       },
       0,
     );

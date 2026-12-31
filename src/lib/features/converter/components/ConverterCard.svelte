@@ -162,6 +162,11 @@ const progressPercent = $derived(Math.round(item.progress * 100));
         <ConvertSettingsFields
           settings={item.settings}
           compact
+          autoResolution={item.sourceHasAlpha === null
+            ? null
+            : item.sourceHasAlpha
+              ? 'DXT5'
+              : 'DXT1'}
           onChange={(patch) => onSettingsChange(item.id, patch)}
         />
       </div>

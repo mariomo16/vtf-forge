@@ -17,6 +17,7 @@ export interface ConverterItem {
   outputPreviewUrl: string | null;
   outputSize: number | null;
   info: VtfTextureInfo | null;
+  sourceHasAlpha: boolean | null;
   warnings: string[];
   error: string | null;
 }

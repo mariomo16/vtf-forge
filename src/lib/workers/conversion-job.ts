@@ -188,6 +188,7 @@ export async function runConversionJob({
     info,
     preview,
     sourcePreview,
+    sourceHasAlpha,
     warnings,
   };
 }

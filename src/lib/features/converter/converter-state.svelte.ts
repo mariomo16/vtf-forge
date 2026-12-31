@@ -61,6 +61,7 @@ export class ConverterStore {
         outputPreviewUrl: null,
         outputSize: null,
         info: null,
+        sourceHasAlpha: null,
         warnings: [],
         error: supported ? null : 'Unsupported image format. Use PNG, JPG, BMP, WebP, GIF or TGA.',
       });
@@ -125,6 +126,7 @@ export class ConverterStore {
         outputPreviewUrl,
         outputSize: result.vtf.byteLength,
         info: result.info,
+        sourceHasAlpha: result.sourceHasAlpha,
         warnings: result.warnings,
         error: null,
       });

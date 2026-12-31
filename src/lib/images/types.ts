@@ -30,5 +30,6 @@ export interface ConversionResult {
   info: VtfTextureInfo;
   preview: DecodedRgba;
   sourcePreview: DecodedRgba;
+  sourceHasAlpha: boolean;
   warnings: string[];
 }

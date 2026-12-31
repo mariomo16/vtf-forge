@@ -6,9 +6,10 @@ interface Props {
   settings: ConvertSettings;
   onChange: (patch: Partial<ConvertSettings>) => void;
   compact?: boolean;
+  autoResolution?: 'DXT1' | 'DXT5' | null;
 }
 
-const { settings, onChange, compact = false }: Props = $props();
+const { settings, onChange, compact = false, autoResolution = null }: Props = $props();
 const sizes = powerOfTwoSizes();
 
 const formats: ReadonlyArray<{ value: OutputFormatChoice; label: string }> = [
@@ -32,7 +33,14 @@ const fitModes: ReadonlyArray<{ value: FitMode; label: string }> = [
 
 <div class="fields {compact ? 'fields--compact' : ''}">
   <label class="field">
-    <span>Format</span>
+    <span class="field__label-row">
+      <span>Format</span>
+      {#if settings.format === 'auto'}
+        <span class="format-resolution" title="Format selected automatically from alpha">
+          {autoResolution ? `Auto → ${autoResolution}` : 'Auto → DXT1/DXT5'}
+        </span>
+      {/if}
+    </span>
     <select
       class="select"
       value={settings.format}
@@ -127,6 +135,23 @@ const fitModes: ReadonlyArray<{ value: FitMode; label: string }> = [
   color: var(--muted);
   font-size: 11px;
   font-weight: 600;
+}
+
+.field__label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.format-resolution {
+  overflow: hidden;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .field .select {

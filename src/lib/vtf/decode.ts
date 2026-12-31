@@ -70,19 +70,22 @@ export function analyzeVtf(buffer: ArrayBufferLike): AnalyzedVtf {
     };
   }
 
-  if (info.lowRes) {
+  const smallestMip = info.mipLevels[info.mipLevels.length - 1];
+  try {
+    const decoded = decodeMip(buffer, info, smallestMip.level);
     return {
       info,
-      thumbnail: decodeLowResThumbnail(buffer, info),
-      thumbnailSource: 'low-res',
+      thumbnail: downscaleRgba(decoded, THUMBNAIL_TARGET),
+      thumbnailSource: 'downscaled-mip',
     };
+  } catch (error) {
+    if (info.lowRes) {
+      return {
+        info,
+        thumbnail: decodeLowResThumbnail(buffer, info),
+        thumbnailSource: 'low-res',
+      };
+    }
+    throw error;
   }
-
-  const smallestMip = info.mipLevels[info.mipLevels.length - 1];
-  const decoded = decodeMip(buffer, info, smallestMip.level);
-  return {
-    info,
-    thumbnail: downscaleRgba(decoded, THUMBNAIL_TARGET),
-    thumbnailSource: 'downscaled-mip',
-  };
 }

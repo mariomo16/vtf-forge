@@ -2,15 +2,17 @@ import { CompressImage, DxtFlags } from 'libsquish-js';
 import { decodeImageSource } from '../images/sources';
 import { frameHasAlpha, nearestPowerOfTwo, prepareFrame } from '../images/transform';
 import type { ConversionResult, ConversionStage, ConvertSettings } from '../images/types';
-import { analyzeVtf } from '../vtf/decode';
+import { decodeMip } from '../vtf/decode';
 import { type DxtCompressor, encodeRgba } from '../vtf/encode';
 import { VtfError } from '../vtf/errors';
 import { VtfImageFormat } from '../vtf/formats';
+import { parseVtfHeader } from '../vtf/header';
 import { buildMipChain, fullMipCount } from '../vtf/mip-chain';
 import { downscaleRgba } from '../vtf/resize';
 import { computeReflectivity, type WritableFrame, writeVtf72 } from '../vtf/writer';
 
 const MAX_OUTPUT_BYTES = 536_870_912;
+const PREVIEW_MAX_DIMENSION = 512;
 const TRILINEAR_FLAG = 0x00000002;
 const NO_MIP_FLAG = 0x00000100;
 const EIGHT_BIT_ALPHA_FLAG = 0x00002000;
@@ -172,14 +174,19 @@ export async function runConversionJob({
   if (isCanceled()) throw new VtfError('canceled', 'Conversion canceled.');
 
   report('preview', 0.94);
-  const analyzed = analyzeVtf(vtf);
-  const sourcePreview = downscaleRgba(source.frames[0], 256);
+  const info = parseVtfHeader(vtf);
+  const exactPreview = decodeMip(vtf, info, 0, 0);
+  const preview =
+    Math.max(exactPreview.width, exactPreview.height) > PREVIEW_MAX_DIMENSION
+      ? downscaleRgba(exactPreview, PREVIEW_MAX_DIMENSION)
+      : exactPreview;
+  const sourcePreview = downscaleRgba(source.frames[0], PREVIEW_MAX_DIMENSION);
 
   report('preview', 1);
   return {
     vtf,
-    info: analyzed.info,
-    preview: analyzed.thumbnail,
+    info,
+    preview,
     sourcePreview,
     warnings,
   };

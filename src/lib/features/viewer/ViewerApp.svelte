@@ -6,6 +6,11 @@ import ViewerHeader from './components/ViewerHeader.svelte';
 import ViewerModal from './components/ViewerModal.svelte';
 import { ViewerStore } from './viewer-state.svelte';
 
+interface Props {
+  active?: boolean;
+}
+
+const { active = true }: Props = $props();
 const viewer = new ViewerStore();
 
 $effect(() => {
@@ -24,7 +29,7 @@ $effect(() => {
     {/if}
   </main>
 
-  <DropZone onFiles={(files) => viewer.addFiles(files)} />
+  <DropZone enabled={active} onFiles={(files) => viewer.addFiles(files)} />
 
   {#if viewer.selectedItem}
     <ViewerModal {viewer} />
@@ -34,7 +39,7 @@ $effect(() => {
 <style>
 .app-shell {
   display: flex;
-  min-height: 100dvh;
+  min-height: 100%;
   flex-direction: column;
   background: var(--bg);
 }

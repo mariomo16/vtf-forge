@@ -7,7 +7,9 @@ export type VtfErrorCode =
   | 'missing-image-resource'
   | 'truncated-data'
   | 'unsupported-format'
-  | 'unsupported-version';
+  | 'unsupported-version'
+  | 'canceled'
+  | 'internal';
 
 export class VtfError extends Error {
   readonly code: VtfErrorCode;

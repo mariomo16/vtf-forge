@@ -74,7 +74,7 @@ export class VtfWorkerClient {
   }
 
   cancelFile(fileId: string): void {
-    this.pool.cancel((request) => request.fileId === fileId);
+    this.pool.cancel((request) => 'fileId' in request && request.fileId === fileId);
   }
 
   clearQueue(): void {

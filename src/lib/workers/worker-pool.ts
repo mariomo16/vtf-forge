@@ -10,6 +10,7 @@ interface QueuedTask<Request, Response> {
   priority: number;
   sequence: number;
   onStart?: () => void;
+  onProgress?: (progress: unknown) => void;
   resolve: (response: Response) => void;
   reject: (reason: unknown) => void;
 }
@@ -36,13 +37,19 @@ export class WorkerPool<
     }
   }
 
-  execute(request: Request, priority = 0, onStart?: () => void): Promise<Response> {
+  execute(
+    request: Request,
+    priority = 0,
+    onStart?: () => void,
+    onProgress?: (progress: unknown) => void,
+  ): Promise<Response> {
     return new Promise<Response>((resolve, reject) => {
       this.queue.push({
         request,
         priority,
         sequence: this.sequence,
         onStart,
+        onProgress,
         resolve,
         reject,
       });
@@ -73,6 +80,16 @@ export class WorkerPool<
     this.cancel(() => true);
   }
 
+  cancelActiveRequest(requestId: string, cancelMessage: unknown): boolean {
+    for (const [worker, task] of this.activeTasks) {
+      if (task.request.requestId === requestId) {
+        worker.postMessage(cancelMessage);
+        return true;
+      }
+    }
+    return false;
+  }
+
   dispose(): void {
     this.disposed = true;
     this.clearQueue();
@@ -94,11 +111,17 @@ export class WorkerPool<
 
     worker.onmessage = (event: MessageEvent<Response>) => {
       const task = this.activeTasks.get(worker);
-      if (!task || event.data.requestId !== task.request.requestId) return;
+      const message = event.data as Response & { type?: string };
+      if (!task || message.requestId !== task.request.requestId) return;
+
+      if (message.type === 'convert/progress') {
+        task.onProgress?.(message);
+        return;
+      }
 
       this.activeTasks.delete(worker);
       this.idleWorkers.push(worker);
-      task.resolve(event.data);
+      task.resolve(message);
       this.pump();
     };
 

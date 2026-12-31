@@ -1,5 +1,5 @@
 <script lang="ts">
-import ViewerApp from './lib/features/viewer/ViewerApp.svelte';
+import WorkspaceApp from './lib/features/shell/WorkspaceApp.svelte';
 </script>
 
-<ViewerApp />
+<WorkspaceApp />

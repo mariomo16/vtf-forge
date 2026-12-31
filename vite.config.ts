@@ -5,4 +5,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   base: '/vtf-forge/',
   plugins: [svelte()],
+  worker: {
+    format: 'es',
+  },
 });

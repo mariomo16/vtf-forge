@@ -9,6 +9,7 @@ VTF Forge is a local-first Valve Texture Format viewer that runs entirely in the
 - Responsive gallery with thumbnail, name, dimensions, format, and file size.
 - Thumbnails use a small high-resolution mipmap when available, the embedded DXT1 thumbnail as a fallback, or a downscaled image when necessary.
 - Large preview with fit-to-screen, 100% zoom, wheel zoom, drag panning, mipmap selection, and RGBA/RGB/alpha-only views.
+- Multi-frame VTFs play sequentially and include a play/pause control plus a frame scrubber.
 - Checkerboard transparency background, previous/next navigation, Escape to close, and PNG export.
 - Individual file removal and clearing the complete list.
 - Corrupt or unsupported files report their own error without affecting other files.
